@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'data/feeds_list.dart';
+import 'services/user_service.dart';
 import 'services/storage_service.dart';
 
 void main() {
@@ -23,18 +24,17 @@ class TechNewsAggApp extends StatelessWidget {
             children: [
               TextButton(
                 onPressed: () async {
-                  StorageService storage = StorageService();
-                  await storage.setUsers(['test']);
-                  List<String> users = await storage.getUsers();
-                  debugPrint('Users after set/get: $users');
+                  UserService users = UserService(StorageService());
+                  await users.addUser("testing2");
+                  debugPrint('Users: ${await users.listUsers()}');
                 },
                 child: Text("Press me!"),
               ),
               TextButton(
                 onPressed: () async {
-                  StorageService storage = StorageService();
-                  List<String> users = await storage.getUsers();
-                  debugPrint('Users: $users');
+                  UserService users = UserService(StorageService());
+                  await users.removeUser("testing2");
+                  debugPrint('Users: ${await users.listUsers()}');
                 },
                 child: Text("Press me! (before the one above!)"),
               ),
