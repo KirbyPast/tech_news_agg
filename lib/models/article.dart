@@ -2,6 +2,7 @@ class Article {
     String title;
     String link;
     String ?description;
+    String ?content;
     DateTime ?publishedAt;
     String sourceName;
 
@@ -10,6 +11,7 @@ class Article {
         required this.link,
         required this.sourceName,
          this.description,
+         this.content,
          this.publishedAt,
 });
 }

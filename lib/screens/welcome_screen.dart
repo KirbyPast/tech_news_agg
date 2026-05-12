@@ -12,6 +12,7 @@ class WelcomeScreen extends StatefulWidget {
 class WelcomeScreenState extends State<WelcomeScreen> {
   UserService userService = UserService(StorageService());
   TextEditingController controller = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
   List<String> users = [];
   bool loading = true;
 
@@ -24,6 +25,7 @@ class WelcomeScreenState extends State<WelcomeScreen> {
   @override
   void dispose() {
     controller.dispose();
+    passwordController.dispose();
     super.dispose();
   }
 
@@ -37,16 +39,64 @@ class WelcomeScreenState extends State<WelcomeScreen> {
 
   Future<void> addUser() async {
     String name = controller.text.trim();
+    String password = passwordController.text;
     if (name.isEmpty) return;
+    if (password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Password required'))
+      );
+      return;
+    }
     if (users.contains(name)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('"$name" already exists'))
       );
       return;
     }
-    await userService.addUser(name);
+    await userService.addUser(name, password);
     controller.clear();
+    passwordController.clear();
     await loadUsers();
+  }
+
+  Future<void> loginFlow(String username) async {
+    final entered = await showDialog<String>(
+      context: context,
+      builder: (ctx) {
+        final pwCtrl = TextEditingController();
+        return AlertDialog(
+          title: Text('Password for "$username"'),
+          content: TextField(
+            controller: pwCtrl,
+            obscureText: true,
+            autofocus: true,
+            decoration: InputDecoration(hintText: 'Password'),
+            onSubmitted: (_) => Navigator.pop(ctx, pwCtrl.text),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel')),
+            ElevatedButton(onPressed: () => Navigator.pop(ctx, pwCtrl.text), child: Text('Log in')),
+          ],
+        );
+      },
+    );
+    if (entered == null) return;
+    final ok = await userService.verifyPassword(username, entered);
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Wrong password'))
+      );
+      return;
+    }
+    await userService.selectUser(username);
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HomeScreen(username: username, userService: userService),
+      ),
+    );
   }
 
   @override
@@ -64,29 +114,15 @@ class WelcomeScreenState extends State<WelcomeScreen> {
                           itemCount: users.length,
                           itemBuilder: (_, i) => ListTile(
                             title: Text(users[i]),
-                            onTap: () async {await userService.selectUser(users[i]);
-                              if (context.mounted) {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => HomeScreen(username: users[i], userService: userService),
-                                  ),
-                                );
-                              }},
+                            onTap: () => loginFlow(users[i]),
                           ),
                         ),
                 ),
                 Row(
                   children: [
-                    Expanded(child: TextField(controller: controller, onSubmitted: (_) => addUser(), decoration: InputDecoration(hintText: 'Username'))),
+                    Expanded(child: TextField(controller: controller, decoration: InputDecoration(hintText: 'Username'))),
+                    Expanded(child: TextField(controller: passwordController, obscureText: true, onSubmitted: (_) => addUser(), decoration: InputDecoration(hintText: 'Password'))),
                     ElevatedButton(onPressed: addUser, child: Text('Add user')),
-                    ElevatedButton(
-                            onPressed: () async {
-                              await StorageService().setUsers([]);
-                              loadUsers();
-                            },
-                            child: Text('Clear users'),
-                          ),
                   ],
                 ),
               ],

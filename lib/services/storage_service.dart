@@ -3,6 +3,7 @@ class StorageService {
   static const kUsers = 'users';
   static const kCurrentUser = 'current_user';
   static String subsKey(String username) => 'subscriptions_$username';
+  static String passwordKey(String username) => 'password_$username';
 
   Future<List<String>> getUsers() async {
     final p = await SharedPreferences.getInstance();
@@ -37,5 +38,20 @@ class StorageService {
   Future <void> setSubscriptions(String username, List<String> feedIds) async {
     final p = await SharedPreferences.getInstance();
     await p.setStringList(subsKey(username), feedIds);
+  }
+
+  Future<String?> getPasswordHash(String username) async {
+    final p = await SharedPreferences.getInstance();
+    return p.getString(passwordKey(username));
+  }
+
+  Future<void> setPasswordHash(String username, String hash) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString(passwordKey(username), hash);
+  }
+
+  Future<void> removePasswordHash(String username) async {
+    final p = await SharedPreferences.getInstance();
+    await p.remove(passwordKey(username));
   }
 }

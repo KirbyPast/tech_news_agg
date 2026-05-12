@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:webfeed/webfeed.dart';
 import '../models/article.dart';
@@ -9,13 +10,14 @@ class FeedService {
     if(res.statusCode!= 200){
       throw Exception('HTTP ${res.statusCode} for ${site.name}');
     }
-    final body = res.body;
+    final body = utf8.decode(res.bodyBytes, allowMalformed: true);
 
     final rss = RssFeed.parse(body);
     return rss.items?.map((i) => Article(
       title: i.title ?? '(no title)',
       link: i.link ?? '',
       description: i.description,
+      content: i.content?.value,
       publishedAt: i.pubDate,
       sourceName: site.name,
     )).toList() ?? const [];
