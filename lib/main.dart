@@ -15,6 +15,11 @@ class TechNewsAggApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'TechNewsAgg',
+  theme: ThemeData(
+    colorScheme: ColorScheme.fromSeed(seedColor: Color(0xFF0D2B6E), brightness: Brightness.dark),
+    useMaterial3: true,
+  ),
+
       home: WelcomeScreen(),
     );
   }

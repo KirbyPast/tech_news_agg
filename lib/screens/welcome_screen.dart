@@ -105,27 +105,30 @@ class WelcomeScreenState extends State<WelcomeScreen> {
       appBar: AppBar(title: Text('Welcome')),
       body: loading
           ? Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Expanded(
-                  child: users.isEmpty
-                      ? Center(child: Text('Create your first user below.'))
-                      : ListView.builder(
-                          itemCount: users.length,
-                          itemBuilder: (_, i) => ListTile(
-                            title: Text(users[i]),
-                            onTap: () => loginFlow(users[i]),
+          : SafeArea(
+              top: false,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: users.isEmpty
+                        ? Center(child: Text('Create your first user below.'))
+                        : ListView.builder(
+                            itemCount: users.length,
+                            itemBuilder: (_, i) => ListTile(
+                              title: Text(users[i]),
+                              onTap: () => loginFlow(users[i]),
+                            ),
                           ),
-                        ),
-                ),
-                Row(
-                  children: [
-                    Expanded(child: TextField(controller: controller, decoration: InputDecoration(hintText: 'Username'))),
-                    Expanded(child: TextField(controller: passwordController, obscureText: true, onSubmitted: (_) => addUser(), decoration: InputDecoration(hintText: 'Password'))),
-                    ElevatedButton(onPressed: addUser, child: Text('Add user')),
-                  ],
-                ),
-              ],
+                  ),
+                  Row(
+                    children: [
+                      Expanded(child: TextField(controller: controller, decoration: InputDecoration(hintText: 'Username'))),
+                      Expanded(child: TextField(controller: passwordController, obscureText: true, onSubmitted: (_) => addUser(), decoration: InputDecoration(hintText: 'Password'))),
+                      ElevatedButton(onPressed: addUser, child: Text('Add user')),
+                    ],
+                  ),
+                ],
+              ),
             ),
     );
   }
